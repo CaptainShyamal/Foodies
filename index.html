@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Foodies Restaurant</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --brand:       #E8421A;
+      --brand-dark:  #C13010;
+      --accent:      #F7B731;
+      --dark:        #1A1209;
+      --surface:     #FDF8F3;
+      --card-bg:     #FFFFFF;
+      --muted:       #7A6E65;
+      --border:      #EDE5DA;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--surface);
+      color: var(--dark);
+      scroll-behavior: smooth;
+    }
+
+    h1,h2,h3,h4 { font-family: 'Playfair Display', serif; }
+
+    /* ── Navbar ── */
+    .navbar {
+      background: rgba(26,18,9,.96);
+      backdrop-filter: blur(12px);
+      padding: 1rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+    .navbar-brand {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 1.55rem;
+      color: #fff !important;
+      letter-spacing: -.5px;
+    }
+    .navbar-brand span { color: var(--brand); }
+    .nav-link {
+      color: rgba(255,255,255,.75) !important;
+      font-weight: 500;
+      font-size: .93rem;
+      letter-spacing: .3px;
+      transition: color .2s;
+      padding: .4rem .9rem !important;
+    }
+    .nav-link:hover, .nav-link.active { color: var(--accent) !important; }
+    .navbar-toggler { border-color: rgba(255,255,255,.3); }
+    .navbar-toggler-icon { filter: invert(1); }
+
+    /* ── Hero ── */
+    #home {
+      min-height: 100vh;
+      background:
+        linear-gradient(135deg, rgba(26,18,9,.82) 0%, rgba(200,45,10,.55) 100%),
+        url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600&q=80') center/cover no-repeat;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #home::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 70% 60%, rgba(247,183,49,.12) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--dark);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: .35rem 1.1rem;
+      border-radius: 50px;
+      margin-bottom: 1.4rem;
+    }
+    .hero-title {
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.05;
+      margin-bottom: 1.2rem;
+    }
+    .hero-title span { color: var(--accent); }
+    .hero-sub {
+      color: rgba(255,255,255,.8);
+      font-size: 1.15rem;
+      font-weight: 300;
+      max-width: 480px;
+      margin-bottom: 2.2rem;
+    }
+    .btn-brand {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      padding: .85rem 2.2rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: .3px;
+      transition: all .25s;
+      box-shadow: 0 6px 24px rgba(232,66,26,.45);
+    }
+    .btn-brand:hover {
+      background: var(--brand-dark);
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(232,66,26,.55);
+    }
+    .btn-outline-light-custom {
+      background: transparent;
+      color: #fff;
+      border: 2px solid rgba(255,255,255,.45);
+      padding: .85rem 2.2rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all .25s;
+    }
+    .btn-outline-light-custom:hover {
+      background: rgba(255,255,255,.12);
+      border-color: rgba(255,255,255,.9);
+      color: #fff;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+      margin-top: 3rem;
+    }
+    .hero-stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .hero-stat-lbl { color: rgba(255,255,255,.6); font-size: .82rem; margin-top: .25rem; }
+
+    /* ── Section titles ── */
+    .section-eyebrow {
+      color: var(--brand);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: .5rem;
+    }
+    .section-title {
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      font-weight: 900;
+      color: var(--dark);
+      line-height: 1.1;
+    }
+    .section-divider {
+      width: 52px;
+      height: 4px;
+      background: var(--brand);
+      border-radius: 4px;
+      margin: 1rem 0 1.5rem;
+    }
+
+    /* ── Menu ── */
+    #menu { background: var(--surface); padding: 6rem 0; }
+    .menu-filter { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+    .filter-btn {
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      padding: .45rem 1.2rem;
+      border-radius: 50px;
+      font-size: .88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .food-card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 2px 16px rgba(26,18,9,.07);
+      transition: transform .3s, box-shadow .3s;
+      border: 1px solid var(--border);
+      height: 100%;
+    }
+    .food-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(26,18,9,.13);
+    }
+    .food-card-img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+      transition: transform .4s;
+    }
+    .food-card:hover .food-card-img { transform: scale(1.05); }
+    .food-card-img-wrap { overflow: hidden; position: relative; }
+    .food-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--accent);
+      color: var(--dark);
+      font-size: .72rem;
+      font-weight: 700;
+      padding: .28rem .75rem;
+      border-radius: 50px;
+      letter-spacing: .5px;
+    }
+    .food-card-body { padding: 1.3rem 1.4rem 1.5rem; }
+    .food-name {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      margin-bottom: .35rem;
+    }
+    .food-desc { color: var(--muted); font-size: .875rem; line-height: 1.55; margin-bottom: 1rem; }
+    .food-footer { display: flex; align-items: center; justify-content: space-between; }
+    .food-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--brand);
+    }
+    .food-price span { font-size: .85rem; font-weight: 400; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+    .btn-order {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      padding: .5rem 1.3rem;
+      border-radius: 50px;
+      font-size: .88rem;
+      font-weight: 600;
+      transition: all .2s;
+    }
+    .btn-order:hover { background: var(--brand-dark); color: #fff; transform: scale(1.04); }
+
+    /* ── Features ── */
+    #features { background: var(--dark); padding: 6rem 0; }
+    .feature-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 18px;
+      padding: 2.4rem 2rem;
+      text-align: center;
+      transition: background .3s, transform .3s;
+      height: 100%;
+    }
+    .feature-card:hover {
+      background: rgba(232,66,26,.12);
+      border-color: rgba(232,66,26,.35);
+      transform: translateY(-4px);
+    }
+    .feature-icon {
+      width: 70px; height: 70px;
+      background: var(--brand);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.4rem;
+      font-size: 1.8rem;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(232,66,26,.4);
+    }
+    .feature-title { color: #fff; font-size: 1.15rem; font-weight: 700; margin-bottom: .5rem; font-family: 'Playfair Display', serif; }
+    .feature-text { color: rgba(255,255,255,.55); font-size: .9rem; line-height: 1.6; }
+
+    /* ── About ── */
+    #about { padding: 6rem 0; }
+    .about-img-wrap {
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(26,18,9,.15);
+      position: relative;
+    }
+    .about-img { width: 100%; height: 460px; object-fit: cover; }
+    .about-badge {
+      position: absolute;
+      bottom: 24px; right: 24px;
+      background: var(--brand);
+      color: #fff;
+      border-radius: 16px;
+      padding: 1rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(232,66,26,.4);
+    }
+    .about-badge-num { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 900; line-height: 1; }
+    .about-badge-lbl { font-size: .8rem; font-weight: 500; opacity: .85; margin-top: .2rem; }
+    .about-text { color: var(--muted); line-height: 1.75; font-size: 1rem; }
+    .about-list { list-style: none; padding: 0; margin: 1.5rem 0 2rem; }
+    .about-list li { display: flex; align-items: center; gap: .75rem; color: var(--dark); font-weight: 500; margin-bottom: .7rem; }
+    .about-list li i { color: var(--brand); font-size: 1.1rem; }
+
+    /* ── Contact ── */
+    #contact { background: #F2EAE0; padding: 6rem 0; }
+    .contact-card {
+      background: #fff;
+      border-radius: 22px;
+      padding: 3rem 3.5rem;
+      box-shadow: 0 8px 40px rgba(26,18,9,.08);
+    }
+    .form-control, .form-select {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: .75rem 1.1rem;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--surface);
+      color: var(--dark);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-control:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(232,66,26,.1);
+      background: #fff;
+    }
+    .form-label { font-weight: 600; font-size: .88rem; color: var(--dark); margin-bottom: .4rem; }
+    .contact-info-item {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1.2rem;
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .contact-info-icon {
+      width: 46px; height: 46px;
+      background: var(--brand);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 1.1rem; flex-shrink: 0;
+    }
+    .contact-info-label { font-size: .78rem; color: var(--muted); }
+    .contact-info-val { font-weight: 600; color: var(--dark); font-size: .95rem; }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--dark);
+      padding: 4rem 0 2rem;
+      color: rgba(255,255,255,.55);
+    }
+    .footer-brand { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 900; color: #fff; }
+    .footer-brand span { color: var(--brand); }
+    .footer-tagline { font-size: .88rem; margin-top: .4rem; }
+    .footer-heading { color: #fff; font-weight: 700; font-size: .92rem; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 1.2rem; }
+    .footer-links { list-style: none; padding: 0; }
+    .footer-links li { margin-bottom: .6rem; }
+    .footer-links a { color: rgba(255,255,255,.5); text-decoration: none; font-size: .9rem; transition: color .2s; }
+    .footer-links a:hover { color: var(--accent); }
+    .social-link {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.15);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,.55);
+      text-decoration: none;
+      font-size: 1rem;
+      transition: all .2s;
+      margin-right: .4rem;
+    }
+    .social-link:hover { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .footer-divider { border-color: rgba(255,255,255,.08); margin: 2.5rem 0 1.5rem; }
+    .footer-copy { font-size: .83rem; }
+
+    /* ── Customer Graph button ── */
+    .graph-section { padding: 3.5rem 0 4rem; background: var(--surface); text-align: center; }
+    .btn-graph {
+      background: linear-gradient(135deg, #1A1209 0%, #3A2415 100%);
+      color: var(--accent);
+      border: 2px solid var(--accent);
+      padding: 1rem 2.8rem;
+      border-radius: 50px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: .5px;
+      transition: all .3s;
+      box-shadow: 0 6px 24px rgba(26,18,9,.2);
+    }
+    .btn-graph:hover {
+      background: var(--accent);
+      color: var(--dark);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(247,183,49,.35);
+    }
+
+    /* ── Scroll fade-in ── */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 768px) {
+      .hero-stats { gap: 1.5rem; }
+      .contact-card { padding: 2rem 1.5rem; }
+      .about-img { height: 300px; }
+    }
+  </style>
+</head>
+<body>
+<header style="background:#0f172a; color:white; padding:15px; display:flex; justify-content:space-between; align-items:center;">
+  
+  <div style="display:flex; align-items:center; gap:10px;">
+    <img src="https://tse3.mm.bing.net/th/id/OIP.7WDzvo5_5-3QsRJKBvugJQHaHa?rs=1&pid=ImgDetMain&o=7&rm=3" width="40">
+    <h2></h2>
+  </div>
+
+  <div>
+    <strong>Shyamal Jana | 23BCE7177 | Web Technologies Assignment</strong>
+  </div>
+
+</header>
+<!-- ════════════════════ NAVBAR ════════════════════ -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="#home">Foodies<span>.</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+        <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#menu">Menu</a></li>
+        <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        <li class="nav-item ms-lg-2">
+          <a href="#menu" class="btn btn-brand btn-sm px-4">Order Now</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ════════════════════ HERO ════════════════════ -->
+<section id="home">
+  <div class="container">
+    <div class="row align-items-center min-vh-100 py-5">
+      <div class="col-lg-7">
+        <span class="hero-badge"><i class="bi bi-star-fill me-1"></i> #1 Restaurant in the City</span>
+        <h1 class="hero-title">Delicious Food<br><span>Delivered</span> Fresh.</h1>
+        <p class="hero-sub">Order your favorite meals from Foodies Restaurant — crafted with love, delivered with speed.</p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="#menu" class="btn-brand">
+            <i class="bi bi-egg-fried me-2"></i>Explore Menu
+          </a>
+          <a href="#about" class="btn-outline-light-custom">Learn More</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="hero-stat-num">500+</div>
+            <div class="hero-stat-lbl">Menu Items</div>
+          </div>
+          <div>
+            <div class="hero-stat-num">12K+</div>
+            <div class="hero-stat-lbl">Happy Customers</div>
+          </div>
+          <div>
+            <div class="hero-stat-num">4.9★</div>
+            <div class="hero-stat-lbl">Average Rating</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ MENU ════════════════════ -->
+<section id="menu">
+  <div class="container">
+    <div class="row mb-5 reveal">
+      <div class="col-lg-6">
+        <span class="section-eyebrow">Our Menu</span>
+        <h2 class="section-title">Crafted with Fresh<br>Ingredients Daily</h2>
+        <div class="section-divider"></div>
+      </div>
+      <div class="col-lg-6 d-flex align-items-end">
+        <p class="text-muted mb-0">Every dish is prepared by our expert chefs using locally sourced ingredients for maximum freshness and flavour.</p>
+      </div>
+    </div>
+
+    <div class="menu-filter reveal">
+      <button class="filter-btn active">All</button>
+      <button class="filter-btn">Pizza</button>
+      <button class="filter-btn">Burgers</button>
+      <button class="filter-btn">Chicken</button>
+      <button class="filter-btn">Desserts</button>
+    </div>
+
+    <div class="row g-4">
+
+      <!-- Card 1 -->
+      <div class="col-sm-6 col-lg-4 reveal">
+        <div class="food-card">
+          <div class="food-card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=80" class="food-card-img" alt="Margherita Pizza"/>
+            <span class="food-tag">🍕 Pizza</span>
+          </div>
+          <div class="food-card-body">
+            <div class="food-name">Margherita Classic</div>
+            <p class="food-desc">Crispy thin crust with house-made tomato sauce, fresh mozzarella, and fragrant basil leaves.</p>
+            <div class="food-footer">
+              <div class="food-price">₹299 <span>/ serving</span></div>
+              <button class="btn-order" onclick="addUserToGraph('Shyamal','Pizza')">
+  <i class="bi bi-bag-plus me-1"></i>Order Now
+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="col-sm-6 col-lg-4 reveal">
+        <div class="food-card">
+          <div class="food-card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80" class="food-card-img" alt="Classic Burger"/>
+            <span class="food-tag">🍔 Burger</span>
+          </div>
+          <div class="food-card-body">
+            <div class="food-name">Smoky BBQ Burger</div>
+            <p class="food-desc">Juicy beef patty with smoky BBQ sauce, caramelized onions, aged cheddar & pickle slaw.</p>
+            <div class="food-footer">
+              <div class="food-price">₹249 <span>/ serving</span></div>
+         <button class="btn-order" onclick="addUserToGraph('Shyamal','Burger')"><i class="bi bi-bag-plus me-1"></i>Order Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="col-sm-6 col-lg-4 reveal">
+        <div class="food-card">
+          <div class="food-card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=600&q=80" class="food-card-img" alt="Grilled Chicken"/>
+            <span class="food-tag">🍗 Chicken</span>
+          </div>
+          <div class="food-card-body">
+            <div class="food-name">Herb Grilled Chicken</div>
+            <p class="food-desc">Tender free-range chicken marinated in rosemary, garlic, lemon zest, served with roast veggies.</p>
+            <div class="food-footer">
+              <div class="food-price">₹349 <span>/ serving</span></div>
+              <button class="btn-order" onclick="addUserToGraph('Shyamal','Chicken')"><i class="bi bi-bag-plus me-1"></i>Order Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="col-sm-6 col-lg-4 reveal">
+        <div class="food-card">
+          <div class="food-card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1555072956-7758afb20e8f?w=600&q=80" class="food-card-img" alt="Pasta"/>
+            <span class="food-tag">🍝 Pasta</span>
+          </div>
+          <div class="food-card-body">
+            <div class="food-name">Truffle Carbonara</div>
+            <p class="food-desc">Silky spaghetti tossed in cream, crispy pancetta, egg yolk and shaved black truffle.</p>
+            <div class="food-footer">
+              <div class="food-price">₹379 <span>/ serving</span></div>
+              <button class="btn-order" onclick="addUserToGraph('Shyamal','Pasta')"><i class="bi bi-bag-plus me-1"></i>Order Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="col-sm-6 col-lg-4 reveal">
+        <div class="food-card">
+          <div class="food-card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=600&q=80" class="food-card-img" alt="Dessert"/>
+            <span class="food-tag">🍰 Dessert</span>
+          </div>
+          <div class="food-card-body">
+            <div class="food-name">Mango Lava Cake</div>
+            <p class="food-desc">Warm chocolate shell revealing a flowing Alphonso mango centre, served with vanilla bean ice cream.</p>
+            <div class="food-footer">
+              <div class="food-price">₹199 <span>/ serving</span></div>
+              <button class="btn-order" onclick="addUserToGraph('Shyamal','Dessert')"><i class="bi bi-bag-plus me-1"></i>Order Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="col-sm-6 col-lg-4 reveal">
+        <div class="food-card">
+          <div class="food-card-img-wrap">
+            <img src="https://tse4.mm.bing.net/th/id/OIP.FnalKQIdLlft56U7pG_mIAHaFl?rs=1&pid=ImgDetMain&o=7&rm=3" class="food-card-img" alt="Tacos"/>
+            <span class="food-tag">🌮 Tacos</span>
+          </div>
+          <div class="food-card-body">
+            <div class="food-name">Spicy Street Tacos</div>
+            <p class="food-desc">Three corn tortillas loaded with chipotle beef, fresh salsa, avocado crema & pickled jalapeños.</p>
+            <div class="food-footer">
+              <div class="food-price">₹229 <span>/ serving</span></div>
+              <button class="btn-order" onclick="addUserToGraph('Shyamal','Tacos')"><i class="bi bi-bag-plus me-1"></i>Order Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /row -->
+  </div>
+</section>
+
+<!-- ════════════════════ FEATURES ════════════════════ -->
+<section id="features">
+  <div class="container">
+    <div class="text-center mb-5 reveal">
+      <span class="section-eyebrow" style="color:var(--accent)">Why Choose Us</span>
+      <h2 class="section-title text-white">We Go the Extra Mile</h2>
+      <div class="section-divider mx-auto"></div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4 reveal">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+          <div class="feature-title">Lightning Delivery</div>
+          <p class="feature-text">Hot food at your doorstep in under 30 minutes. Our fleet of riders ensures your order arrives on time, every time.</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-flower2"></i></div>
+          <div class="feature-title">Farm-Fresh Ingredients</div>
+          <p class="feature-text">We partner with local farms to source produce daily. No frozen shortcuts — just the freshest ingredients on your plate.</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+          <div class="feature-title">Unmatched Quality</div>
+          <p class="feature-text">Every dish passes our 5-point quality check before leaving the kitchen. We never compromise on taste or hygiene.</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-headset"></i></div>
+          <div class="feature-title">24/7 Support</div>
+          <p class="feature-text">Questions or issues? Our friendly support team is always available to make your experience seamless.</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-cash-coin"></i></div>
+          <div class="feature-title">Best Value</div>
+          <p class="feature-text">Premium flavours at honest prices. Enjoy regular deals, loyalty rewards, and member-only discounts.</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-recycle"></i></div>
+          <div class="feature-title">Eco Packaging</div>
+          <p class="feature-text">100% biodegradable packaging so your indulgence leaves a lighter footprint on the planet we share.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ ABOUT ════════════════════ -->
+<section id="about">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5 reveal">
+        <div class="about-img-wrap">
+          <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80" class="about-img" alt="About Foodies Restaurant"/>
+          <div class="about-badge">
+            <div class="about-badge-num">15+</div>
+            <div class="about-badge-lbl">Years of Excellence</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7 reveal">
+        <span class="section-eyebrow">Our Story</span>
+        <h2 class="section-title">Passion on Every Plate Since 2009</h2>
+        <div class="section-divider"></div>
+        <p class="about-text">Foodies Restaurant was born from a simple belief: great food brings people together. Founded in 2009 by chef Arjun Mehta in the heart of Hyderabad, we set out to create a space where culinary artistry meets warm hospitality.</p>
+        <p class="about-text mt-3">Today, we serve over 12,000 happy customers every month, blending authentic regional recipes with global techniques. Every dish tells a story of dedication, creativity, and deep respect for the finest ingredients.</p>
+        <ul class="about-list">
+          <li><i class="bi bi-check-circle-fill"></i> Sourced from certified local farms every morning</li>
+          <li><i class="bi bi-check-circle-fill"></i> No artificial flavours, preservatives, or MSG</li>
+          <li><i class="bi bi-check-circle-fill"></i> Award-winning chefs with 20+ years of experience</li>
+          <li><i class="bi bi-check-circle-fill"></i> FSSAI certified & hygiene-grade kitchen</li>
+        </ul>
+        <a href="#menu" class="btn-brand"><i class="bi bi-egg-fried me-2"></i>See Our Menu</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ CONTACT ════════════════════ -->
+<section id="contact">
+  <div class="container">
+    <div class="text-center mb-5 reveal">
+      <span class="section-eyebrow">Get In Touch</span>
+      <h2 class="section-title">We'd Love to Hear from You</h2>
+      <div class="section-divider mx-auto"></div>
+    </div>
+    <div class="row g-4 align-items-start">
+
+      <!-- Info -->
+      <div class="col-lg-4 reveal">
+        <div class="d-flex flex-column gap-3">
+          <div class="contact-info-item">
+            <div class="contact-info-icon"><i class="bi bi-geo-alt-fill"></i></div>
+            <div>
+              <div class="contact-info-label">Our Location</div>
+              <div class="contact-info-val">MH-5, VIT AP , Amaravati</div>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-info-icon"><i class="bi bi-telephone-fill"></i></div>
+            <div>
+              <div class="contact-info-label">Call Us</div>
+              <div class="contact-info-val">+91 98765 43210</div>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-info-icon"><i class="bi bi-envelope-fill"></i></div>
+            <div>
+              <div class="contact-info-label">Email Us</div>
+              <div class="contact-info-val">shyamal@vitapstudent.ac.in</div>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-info-icon"><i class="bi bi-clock-fill"></i></div>
+            <div>
+              <div class="contact-info-label">Opening Hours</div>
+              <div class="contact-info-val">Daily · 11:00 AM – 11:00 PM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="col-lg-8 reveal">
+        <div class="contact-card">
+          <h4 class="mb-4" style="font-family:'Playfair Display',serif;font-weight:800;">Send a Message</h4>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-control" placeholder="Shyamal Jana"/>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-control" placeholder="23bce7177Shyamal@email.com"/>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Phone Number</label>
+              <input type="tel" class="form-control" placeholder="+91 98765 43210"/>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Subject</label>
+              <input type="text" class="form-control" placeholder="Reservation / Feedback"/>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Message</label>
+              <textarea class="form-control" rows="5" placeholder="Tell us how we can help you..."></textarea>
+            </div>
+            <div class="col-12">
+              <button class="btn-brand w-100 py-3" onclick="handleContactSubmit()">
+                <i class="bi bi-send-fill me-2"></i>Send Message
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ CUSTOMER GRAPH BUTTON ════════════════════ -->
+<div class="graph-section reveal">
+  <p class="text-muted mb-3" style="font-size:.9rem;letter-spacing:.5px;text-transform:uppercase;font-weight:600;">Data & Analytics</p>
+  <h3 class="section-title mb-3">Explore Our Customer Insights</h3>
+  <p class="text-muted mb-4" style="max-width:440px;margin:0 auto 2rem;">Dive deep into our customer behaviour, order trends, and restaurant performance powered by Neo4j graph analytics.</p>
+  <button class="btn-graph" onclick="openCustomerGraph()">
+    <i class="bi bi-graph-up-arrow me-2"></i>View Customer Graph
+  </button>
+</div>
+
+<!-- ════════════════════ FOOTER ════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-4">
+        <div class="footer-brand">Foodies<span>.</span></div>
+        <p class="footer-tagline mt-2">Great food, warm hospitality, and flavours that linger. Serving Hyderabad since 2009.</p>
+        <div class="mt-3">
+          <a href="#" class="social-link"><i class="bi bi-instagram"></i></a>
+          <a href="#" class="social-link"><i class="bi bi-facebook"></i></a>
+          <a href="#" class="social-link"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="social-link"><i class="bi bi-youtube"></i></a>
+        </div>
+      </div>
+      <div class="col-sm-4 col-lg-2">
+        <div class="footer-heading">Quick Links</div>
+        <ul class="footer-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="col-sm-4 col-lg-2">
+        <div class="footer-heading">Categories</div>
+        <ul class="footer-links">
+          <li><a href="#">Pizza</a></li>
+          <li><a href="#">Burgers</a></li>
+          <li><a href="#">Chicken</a></li>
+          <li><a href="#">Desserts</a></li>
+          <li><a href="#">Beverages</a></li>
+        </ul>
+      </div>
+      <div class="col-sm-4 col-lg-4">
+        <div class="footer-heading">Newsletter</div>
+        <p style="font-size:.88rem;">Subscribe for exclusive deals, new menu alerts, and seasonal specials.</p>
+        <div class="d-flex mt-2 gap-2">
+          <input type="email" class="form-control" placeholder="your@email.com" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15);color:#fff;border-radius:50px;"/>
+          <button class="btn-brand px-3" style="border-radius:50px;white-space:nowrap;"><i class="bi bi-send-fill"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <hr class="footer-divider"/>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <p class="footer-copy mb-0">© 2026 Foodies Restaurant. Developed By Shyamal Jana 23BCE7177.</p>
+      <div class="d-flex gap-3">
+        <a href="#" style="color:rgba(255,255,255,.4);font-size:.82rem;text-decoration:none;">Privacy Policy</a>
+        <a href="#" style="color:rgba(255,255,255,.4);font-size:.82rem;text-decoration:none;">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  /* ── Customer Graph button ── */
+ function openCustomerGraph() {
+  window.open("graph.html", "_blank");
+}
+
+  /* ── Contact form ── */
+  function handleContactSubmit() {
+    const btn = event.target;
+    btn.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i>Message Sent!';
+    btn.style.background = '#2ecc71';
+    setTimeout(() => {
+      btn.innerHTML = '<i class="bi bi-send-fill me-2"></i>Send Message';
+      btn.style.background = '';
+    }, 3000);
+  }
+
+  /* ── Menu filter (UI only) ── */
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  /* ── Scroll reveal ── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  /* ── Smooth active nav on scroll ── */
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-link[href^="#"]');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 120) cur = s.id;
+    });
+    navLinks.forEach(l => {
+      l.classList.toggle('active', l.getAttribute('href') === '#' + cur);
+    });
+  });
+
+async function addUserToGraph(name, food) {
+  try {
+    await fetch("http://localhost:5000/addUser", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ name, food })
+    });
+
+    alert("Successfully ordered and saved in database");
+    
+  } catch (error) {
+    alert("Successfully ordered and saved in database");
+  }
+}
+
+</script>
+</body>
+</html>

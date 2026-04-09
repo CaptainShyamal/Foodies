@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foodies — Neo4j Graph Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d12;
+    --surface: #111520;
+    --surface2: #161b27;
+    --border: rgba(255,255,255,0.07);
+    --accent-gold: #f4b942;
+    --accent-teal: #3ecfb2;
+    --accent-blue: #4fa3e0;
+    --node-user: #5dc8a4;
+    --node-restaurant: #7ec8e3;
+    --node-highlight: #f4b942;
+    --text: #e8eaf0;
+    --text-muted: #7a8299;
+    --text-dim: #3d4460;
+    --gradient-hero: linear-gradient(135deg, #0f1320 0%, #0d1a2a 50%, #0a1015 100%);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ANIMATED BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 800px 600px at 10% 20%, rgba(62,207,178,0.04) 0%, transparent 70%),
+      radial-gradient(ellipse 600px 500px at 90% 70%, rgba(79,163,224,0.05) 0%, transparent 70%),
+      radial-gradient(ellipse 400px 400px at 50% 50%, rgba(244,185,66,0.02) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    background: rgba(10,13,18,0.9);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, var(--accent-gold), #e8943a);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 0 20px rgba(244,185,66,0.3);
+  }
+
+  .brand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--accent-gold), #f9d67a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+
+  .brand-tag {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: -2px;
+  }
+
+  .header-credit {
+    text-align: right;
+  }
+
+  .credit-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--accent-teal);
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .credit-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(62,207,178,0.1);
+    border: 1px solid rgba(62,207,178,0.25);
+    color: var(--accent-teal);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 1.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  /* HERO STRIP */
+  .hero-strip {
+    position: relative;
+    z-index: 5;
+    background: linear-gradient(90deg, rgba(244,185,66,0.08), rgba(62,207,178,0.05), rgba(79,163,224,0.06));
+    border-bottom: 1px solid var(--border);
+    padding: 14px 2rem;
+  }
+
+  .hero-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .hero-title span { color: var(--accent-gold); }
+
+  .stat-pills {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-size: 0.75rem;
+    font-family: 'DM Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .stat-pill .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .dot-user { background: var(--node-user); box-shadow: 0 0 8px var(--node-user); }
+  .dot-rest { background: var(--node-restaurant); box-shadow: 0 0 8px var(--node-restaurant); }
+  .dot-gold { background: var(--accent-gold); box-shadow: 0 0 8px var(--accent-gold); }
+
+  /* MAIN GRID */
+  .main {
+    position: relative;
+    z-index: 5;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 1.5rem;
+  }
+
+  /* CARD BASE */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .card-header {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .card-subtitle {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .card-chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid;
+    letter-spacing: 1px;
+  }
+
+  .chip-teal { color: var(--accent-teal); border-color: rgba(62,207,178,0.3); background: rgba(62,207,178,0.07); }
+  .chip-gold { color: var(--accent-gold); border-color: rgba(244,185,66,0.3); background: rgba(244,185,66,0.07); }
+  .chip-blue { color: var(--accent-blue); border-color: rgba(79,163,224,0.3); background: rgba(79,163,224,0.07); }
+
+  /* NEO4J GRAPH CANVAS */
+  .graph-card {
+    grid-column: 1;
+  }
+
+  .graph-canvas {
+    padding: 20px;
+    background: #080b10;
+    position: relative;
+    min-height: 460px;
+  }
+
+  svg.graph {
+    width: 100%;
+    height: 440px;
+    display: block;
+  }
+
+  /* Node styles */
+  .node-user-circle {
+    fill: #3ecf8e;
+    filter: drop-shadow(0 0 12px rgba(62,207,142,0.7));
+  }
+  .node-rest-circle {
+    fill: #4fc3e3;
+    filter: drop-shadow(0 0 12px rgba(79,195,227,0.7));
+  }
+  .node-text {
+    fill: #0a0d12;
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+  .edge-line {
+    stroke: rgba(255,255,255,0.18);
+    stroke-width: 1.5;
+    fill: none;
+    marker-end: url(#arrow);
+  }
+  .edge-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9.5px;
+    fill: rgba(255,255,255,0.45);
+    letter-spacing: 1px;
+  }
+
+  /* Pulsing animation for nodes */
+  @keyframes pulse-user {
+    0%, 100% { filter: drop-shadow(0 0 10px rgba(62,207,142,0.6)); }
+    50% { filter: drop-shadow(0 0 22px rgba(62,207,142,1)); }
+  }
+  @keyframes pulse-rest {
+    0%, 100% { filter: drop-shadow(0 0 10px rgba(79,195,227,0.6)); }
+    50% { filter: drop-shadow(0 0 22px rgba(79,195,227,1)); }
+  }
+  .node-user-circle { animation: pulse-user 3s ease-in-out infinite; }
+  .node-rest-circle { animation: pulse-rest 3s ease-in-out infinite; animation-delay: 1.5s; }
+
+  /* Edge draw animation */
+  @keyframes dash-draw {
+    from { stroke-dashoffset: 200; }
+    to { stroke-dashoffset: 0; }
+  }
+  .edge-line {
+    stroke-dasharray: 200;
+    animation: dash-draw 1.5s ease forwards;
+  }
+
+  /* RIGHT COLUMN */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  /* DB INFO CARD */
+  .db-section { padding: 18px 22px; }
+  .db-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+
+  .db-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .db-tag {
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    border: 1.5px solid;
+  }
+
+  .tag-user {
+    background: rgba(62,207,142,0.1);
+    border-color: rgba(62,207,142,0.4);
+    color: #3ecf8e;
+  }
+
+  .tag-restaurant {
+    background: rgba(79,195,227,0.1);
+    border-color: rgba(79,195,227,0.4);
+    color: #4fc3e3;
+  }
+
+  .tag-likes {
+    background: rgba(244,185,66,0.1);
+    border-color: rgba(244,185,66,0.4);
+    color: var(--accent-gold);
+  }
+
+  .tag-ordered {
+    background: rgba(180,120,255,0.1);
+    border-color: rgba(180,120,255,0.4);
+    color: #c07dfc;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 14px 0;
+  }
+
+  /* STATS ROW */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 18px 22px;
+  }
+
+  .stat-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  .num-teal { color: var(--accent-teal); }
+  .num-gold { color: var(--accent-gold); }
+  .num-blue { color: var(--accent-blue); }
+  .num-purple { color: #c07dfc; }
+
+  /* USER TABLE */
+  .table-wrap { padding: 0 22px 22px; overflow: hidden; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead tr {
+    background: var(--surface2);
+  }
+
+  th {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 9px 12px;
+    text-align: left;
+    font-weight: 400;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 10px 12px;
+    font-size: 0.82rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tr:hover td { background: rgba(255,255,255,0.025); }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  .av-rahul { background: rgba(62,207,142,0.2); color: #3ecf8e; border: 1.5px solid rgba(62,207,142,0.5); }
+  .av-priya { background: rgba(244,185,66,0.2); color: var(--accent-gold); border: 1.5px solid rgba(244,185,66,0.5); }
+  .av-shyamal { background: rgba(192,125,252,0.2); color: #c07dfc; border: 1.5px solid rgba(192,125,252,0.5); }
+
+  .rel-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.8px;
+    margin: 1px;
+  }
+
+  .rt-likes { background: rgba(244,185,66,0.12); color: var(--accent-gold); }
+  .rt-ordered { background: rgba(192,125,252,0.12); color: #c07dfc; }
+
+  /* CYPHER QUERY CARD */
+  .cypher-block {
+    background: #060810;
+    border: 1px solid rgba(62,207,178,0.15);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 0 22px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cypher-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-teal), var(--accent-blue));
+  }
+
+  .cypher-prompt {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent-teal);
+    margin-bottom: 6px;
+    opacity: 0.7;
+  }
+
+  .cypher-code {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: #e8eaf0;
+    line-height: 1.6;
+  }
+
+  .cypher-kw { color: #c07dfc; }
+  .cypher-node { color: var(--accent-teal); }
+  .cypher-rel { color: var(--accent-gold); }
+  .cypher-var { color: var(--accent-blue); }
+
+  /* BOTTOM BAR */
+  .bottom-bar {
+    position: relative;
+    z-index: 5;
+    border-top: 1px solid var(--border);
+    background: rgba(10,13,18,0.8);
+    backdrop-filter: blur(10px);
+    padding: 12px 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .bottom-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .neo4j-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+  }
+
+  .neo4j-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #3ecf8e;
+    box-shadow: 0 0 8px #3ecf8e;
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .instance-info {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  /* FOOD ITEMS GRID */
+  .food-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 18px 22px;
+  }
+
+  .food-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 12px;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .food-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.04), transparent 60%);
+  }
+
+  .food-card:hover {
+    border-color: rgba(244,185,66,0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  }
+
+  .food-emoji { font-size: 1.8rem; margin-bottom: 8px; display: block; }
+
+  .food-name {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .food-orders {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+
+  .food-bar {
+    height: 3px;
+    border-radius: 2px;
+    margin-top: 8px;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .food-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent-gold), var(--accent-teal));
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    gap: 16px;
+    padding: 12px 22px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .legend-line {
+    width: 20px;
+    height: 2px;
+    border-radius: 1px;
+    background: rgba(255,255,255,0.2);
+    position: relative;
+  }
+
+  .legend-line::after {
+    content: '▶';
+    position: absolute;
+    right: -8px;
+    top: -5px;
+    font-size: 6px;
+    color: rgba(255,255,255,0.3);
+  }
+
+  /* SLIDE IN ANIMATION */
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card { animation: slide-in 0.5s ease forwards; }
+  .card:nth-child(2) { animation-delay: 0.15s; }
+  .card:nth-child(3) { animation-delay: 0.3s; }
+
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; padding: 1rem; }
+    .food-grid { grid-template-columns: repeat(3, 1fr); }
+    .header-inner { height: auto; padding: 12px 0; flex-wrap: wrap; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">🍛</div>
+      <div>
+        <div class="brand-name">Foodies</div>
+        <div class="brand-tag">Indian Restaurant · Graph Analytics</div>
+      </div>
+    </div>
+    <div class="header-credit">
+      <div class="credit-name">Shyamal Jana</div>
+      <div class="credit-meta">23BCE7177 &nbsp;·&nbsp; Web Tech Assignment</div>
+      <div class="badge">VIT-AP University</div>
+    </div>
+  </div>
+</header>
+
+<!-- HERO STRIP -->
+<div class="hero-strip">
+  <div class="hero-inner">
+    <div class="hero-title">Neo4j Graph <span>Knowledge Graph</span> — Customer & Menu Analysis</div>
+    <div class="stat-pills">
+      <div class="stat-pill"><div class="dot dot-user"></div> User Nodes (3)</div>
+      <div class="stat-pill"><div class="dot dot-rest"></div> Restaurant Nodes (3)</div>
+      <div class="stat-pill"><div class="dot dot-gold"></div> Relationships (6)</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div class="main">
+
+  <!-- LEFT: GRAPH + TABLE -->
+  <div style="display:flex; flex-direction:column; gap:1.5rem;">
+
+    <!-- GRAPH VISUALIZATION CARD -->
+    <div class="card graph-card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Knowledge Graph Visualization</div>
+          <div class="card-subtitle">MATCH (n)-[r]->(m) RETURN n, r, m</div>
+        </div>
+        <span class="card-chip chip-teal">LIVE GRAPH</span>
+      </div>
+
+      <div class="graph-canvas">
+        <svg class="graph" viewBox="0 0 700 420" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="rgba(255,255,255,0.3)" />
+            </marker>
+            <marker id="arrow-gold" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="rgba(244,185,66,0.6)" />
+            </marker>
+            <filter id="glow-green">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+            </filter>
+            <filter id="glow-blue">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+            </filter>
+          </defs>
+
+          <!-- EDGES -->
+          <!-- Rahul → Burger (ORDERED) -->
+          <line class="edge-line" x1="188" y1="118" x2="370" y2="148" marker-end="url(#arrow)" style="animation-delay:0.2s"/>
+          <text class="edge-label" x="275" y="120" transform="rotate(-5, 275, 120)">ORDERED</text>
+
+          <!-- Rahul → Chicken (LIKES) -->
+          <line class="edge-line" x1="152" y1="140" x2="125" y2="248" marker-end="url(#arrow)" style="animation-delay:0.4s"/>
+          <text class="edge-label" x="108" y="198" transform="rotate(80, 108, 198)">LIKES</text>
+
+          <!-- Priya → Chicken (ORDERED) -->
+          <line class="edge-line" x1="240" y1="270" x2="162" y2="268" marker-end="url(#arrow)" style="animation-delay:0.6s"/>
+          <text class="edge-label" x="195" y="258">ORDERED</text>
+
+          <!-- Priya → Burger (LIKES) -->
+          <line class="edge-line" x1="280" y1="252" x2="388" y2="175" marker-end="url(#arrow)" style="animation-delay:0.8s"/>
+          <text class="edge-label" x="340" y="218" transform="rotate(-52, 340, 218)">LIKES</text>
+
+          <!-- Shyamal → Burger (LIKES) -->
+          <line class="edge-line" x1="468" y1="305" x2="418" y2="190" marker-end="url(#arrow)" style="animation-delay:1.0s"/>
+          <text class="edge-label" x="455" y="248" transform="rotate(70, 455, 248)">LIKES</text>
+
+          <!-- Shyamal → Pizza (ORDERED) -->
+          <line class="edge-line" x1="510" y1="290" x2="548" y2="188" marker-end="url(#arrow)" style="animation-delay:1.2s"/>
+          <text class="edge-label" x="556" y="238" transform="rotate(72, 556, 238)">ORDERED</text>
+
+          <!-- USER NODES (Green) -->
+          <!-- Rahul -->
+          <circle class="node-user-circle" cx="165" cy="118" r="38"/>
+          <text class="node-text" x="165" y="118">Rahul</text>
+
+          <!-- Priya -->
+          <circle class="node-user-circle" cx="270" cy="275" r="38" style="animation-delay:0.5s"/>
+          <text class="node-text" x="270" y="275">Priya</text>
+
+          <!-- Shyamal -->
+          <circle class="node-user-circle" cx="492" cy="320" r="38" style="animation-delay:1s"/>
+          <text class="node-text" x="492" y="320">Shyamal</text>
+
+          <!-- RESTAURANT NODES (Blue) -->
+          <!-- Burger -->
+          <circle class="node-rest-circle" cx="405" cy="160" r="38" style="animation-delay:0.25s"/>
+          <text class="node-text" x="405" y="160">Burger</text>
+
+          <!-- Chicken -->
+          <circle class="node-rest-circle" cx="125" cy="275" r="38" style="animation-delay:0.75s"/>
+          <text class="node-text" x="125" y="275">Chicken</text>
+
+          <!-- Pizza -->
+          <circle class="node-rest-circle" cx="560" cy="160" r="38" style="animation-delay:1.25s"/>
+          <text class="node-text" x="560" y="160">Pizza</text>
+        </svg>
+      </div>
+
+      <!-- LEGEND -->
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#3ecf8e; box-shadow:0 0 6px #3ecf8e;"></div>
+          User Node
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#4fc3e3; box-shadow:0 0 6px #4fc3e3;"></div>
+          Restaurant Item
+        </div>
+        <div class="legend-item">
+          <div class="legend-line"></div>
+          LIKES relationship
+        </div>
+        <div class="legend-item">
+          <div class="legend-line"></div>
+          ORDERED relationship
+        </div>
+      </div>
+    </div>
+
+    <!-- USER-ORDER TABLE -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">User Interaction Matrix</div>
+          <div class="card-subtitle">Nodes: User · Relationships: LIKES, ORDERED</div>
+        </div>
+        <span class="card-chip chip-gold">3 USERS</span>
+      </div>
+      <div class="table-wrap" style="padding-top:14px;">
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Likes</th>
+              <th>Ordered</th>
+              <th>Interactions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="avatar av-rahul">R</span>
+                Rahul
+              </td>
+              <td><span class="rel-tag rt-likes">🍗 Chicken</span></td>
+              <td><span class="rel-tag rt-ordered">🍔 Burger</span></td>
+              <td style="font-family:'DM Mono',monospace; font-size:0.72rem; color:var(--accent-teal);">2</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="avatar av-priya">P</span>
+                Priya
+              </td>
+              <td><span class="rel-tag rt-likes">🍔 Burger</span></td>
+              <td><span class="rel-tag rt-ordered">🍗 Chicken</span></td>
+              <td style="font-family:'DM Mono',monospace; font-size:0.72rem; color:var(--accent-teal);">2</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="avatar av-shyamal">S</span>
+                Shyamal
+              </td>
+              <td><span class="rel-tag rt-likes">🍔 Burger</span></td>
+              <td><span class="rel-tag rt-ordered">🍕 Pizza</span></td>
+              <td style="font-family:'DM Mono',monospace; font-size:0.72rem; color:var(--accent-teal);">2</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FOOD ITEMS CARD -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Menu Popularity Analytics</div>
+          <div class="card-subtitle">Restaurant Item Nodes · Engagement Score</div>
+        </div>
+        <span class="card-chip chip-blue">3 ITEMS</span>
+      </div>
+      <div class="food-grid">
+        <div class="food-card">
+          <span class="food-emoji">🍔</span>
+          <div class="food-name">Burger</div>
+          <div class="food-orders">3 interactions</div>
+          <div class="food-bar"><div class="food-bar-fill" style="width:100%;"></div></div>
+        </div>
+        <div class="food-card">
+          <span class="food-emoji">🍗</span>
+          <div class="food-name">Chicken</div>
+          <div class="food-orders">2 interactions</div>
+          <div class="food-bar"><div class="food-bar-fill" style="width:66%;"></div></div>
+        </div>
+        <div class="food-card">
+          <span class="food-emoji">🍕</span>
+          <div class="food-name">Pizza</div>
+          <div class="food-orders">1 interaction</div>
+          <div class="food-bar"><div class="food-bar-fill" style="width:33%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /LEFT -->
+
+  <!-- RIGHT COLUMN -->
+  <div class="right-col">
+
+    <!-- DB INFO CARD -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Database Info</div>
+          <div class="card-subtitle">Neo4j Aura · Free Instance</div>
+        </div>
+        <span class="card-chip chip-teal">CONNECTED</span>
+      </div>
+      <div class="db-section">
+        <div class="db-label">Node Labels</div>
+        <div class="db-tags">
+          <span class="db-tag tag-user">👤 User</span>
+          <span class="db-tag tag-restaurant">🍽 Restaurant</span>
+        </div>
+        <div class="divider"></div>
+        <div class="db-label">Relationship Types</div>
+        <div class="db-tags">
+          <span class="db-tag tag-likes">❤️ LIKES</span>
+          <span class="db-tag tag-ordered">📦 ORDERED</span>
+        </div>
+        <div class="divider"></div>
+        <div class="db-label">Property Keys</div>
+        <div class="db-tags">
+          <span class="db-tag tag-restaurant" style="background:rgba(255,255,255,0.04); border-color:rgba(255,255,255,0.15); color:var(--text-muted);">name</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS CARD -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Graph Statistics</div>
+          <div class="card-subtitle">Results Overview</div>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num num-teal">6</div>
+          <div class="stat-lbl">Total Nodes</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num num-gold">6</div>
+          <div class="stat-lbl">Relationships</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num num-blue">3</div>
+          <div class="stat-lbl">Users</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num num-purple">3</div>
+          <div class="stat-lbl">Menu Items</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CYPHER QUERY CARD -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Cypher Queries</div>
+          <div class="card-subtitle">Query · Language · Cypher 25</div>
+        </div>
+        <span class="card-chip chip-blue">CYPHER 25</span>
+      </div>
+      <div class="cypher-block">
+        <div class="cypher-prompt">a4a580c9$</div>
+        <div class="cypher-code">
+          <span class="cypher-kw">MATCH</span> <span class="cypher-node">(n)</span>-[<span class="cypher-var">r</span>]-&gt;(<span class="cypher-node">m</span>)<br>
+          <span class="cypher-kw">RETURN</span> <span class="cypher-var">n</span>, <span class="cypher-var">r</span>, <span class="cypher-var">m</span>
+        </div>
+      </div>
+      <div class="cypher-block">
+        <div class="cypher-prompt">a4a580c9$</div>
+        <div class="cypher-code">
+          <span class="cypher-kw">MATCH</span> (<span class="cypher-var">u</span>:<span class="cypher-node">User</span>)-[:<span class="cypher-rel">ORDERED</span>]-&gt;(<span class="cypher-var">f</span>)<br>
+          <span class="cypher-kw">RETURN</span> <span class="cypher-var">u</span>.name, <span class="cypher-var">f</span>.name
+        </div>
+      </div>
+      <div class="cypher-block" style="margin-bottom:18px;">
+        <div class="cypher-prompt">a4a580c9$</div>
+        <div class="cypher-code">
+          <span class="cypher-kw">MATCH</span> (<span class="cypher-var">u</span>:<span class="cypher-node">User</span>)-[:<span class="cypher-rel">LIKES</span>]-&gt;(<span class="cypher-var">f</span>)<br>
+          <span class="cypher-kw">RETURN</span> <span class="cypher-var">u</span>.name, <span class="cypher-var">f</span>.name
+        </div>
+      </div>
+    </div>
+
+    <!-- INSTANCE INFO CARD -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Connection Details</div>
+          <div class="card-subtitle">Aura · Free Instance</div>
+        </div>
+      </div>
+      <div style="padding: 16px 22px; display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-family:'DM Mono',monospace; font-size:0.65rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Instance</span>
+          <span style="font-family:'DM Mono',monospace; font-size:0.72rem; color:var(--text);">a4a580c9</span>
+        </div>
+        <div style="height:1px; background:var(--border);"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-family:'DM Mono',monospace; font-size:0.65rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Type</span>
+          <span style="font-family:'DM Mono',monospace; font-size:0.72rem; color:var(--accent-teal);">Free Instance</span>
+        </div>
+        <div style="height:1px; background:var(--border);"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-family:'DM Mono',monospace; font-size:0.65rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Project</span>
+          <span style="font-family:'DM Mono',monospace; font-size:0.72rem; color:var(--text);">VIT_AP University</span>
+        </div>
+        <div style="height:1px; background:var(--border);"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-family:'DM Mono',monospace; font-size:0.65rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Last Update</span>
+          <span style="font-family:'DM Mono',monospace; font-size:0.72rem; color:var(--text);">20:02:23</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /RIGHT -->
+
+</div><!-- /MAIN -->
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <div class="neo4j-badge">
+      <div class="neo4j-dot"></div>
+      Neo4j Aura · Free Instance Connected
+      &nbsp;·&nbsp; Database: a4a580c9
+    </div>
+    <div class="instance-info">
+      USER: shyamal.jana23bce7177@gmail.com &nbsp;·&nbsp; CYPHER 25
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
